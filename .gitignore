@@ -1,0 +1,36 @@
+# API credentials
+.env
+
+# GitHub recovery codes
+github-recovery-codes.txt
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Jupyter checkpoints
+.ipynb_checkpoints/
+
+# Generated runtime data
+weather_data.csv
+prediction_history.csv
+
+# Operating system files
+.DS_Store
+
+# VS Code settings
+.vscode/
+
+# macOS files
+.DS_Store
+
+# Files containing exposed credentials
+TEST.PY
+
+# Files containing API credentials
+TEST.PY

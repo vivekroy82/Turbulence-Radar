@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+    <div class="clock-card">
+    🕒 <span id="clock"></span>
+</div>
+
+{% if prediction=="HIGH" %}
+
+<div class="alert danger-alert">
+
+🚨 HIGH TURBULENCE DETECTED
+
+</div>
+
+{% elif prediction=="MODERATE" %}
+
+<div class="alert warning-alert">
+
+⚠ MODERATE TURBULENCE
+
+</div>
+
+{% else %}
+
+<div class="alert safe-alert">
+
+✅ SAFE FLYING CONDITIONS
+
+</div>
+
+{% endif %}
+
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<title>Turbulence Radar</title>
+
+<meta http-equiv="refresh" content="5">
+
+<link rel="stylesheet"
+href="{{ url_for('static', filename='style.css') }}">
+
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="header">
+
+    <div>
+        <h1>✈️ TURBULENCE RADAR</h1>
+
+        <p class="subtitle">
+            AI-Based Aviation Turbulence Monitoring System
+        </p>
+    </div>
+
+    <div class="live-status">
+        <span class="live-dot"></span>
+        LIVE
+    </div>
+
+</div>
+
+<div class="card">
+
+<div class="stats-container">
+
+    <div class="stat-card">
+        <h3>Prediction</h3>
+        <h2>{{ prediction }}</h2>
+    </div>
+
+    <div class="stat-card">
+        <h3>Airports</h3>
+        <h2>3 Active</h2>
+    </div>
+
+    <div class="stat-card">
+        <h3>Records</h3>
+        <h2>{{ records }}</h2>
+    </div>
+
+    <div class="stat-card">
+        <h3>Average Wind</h3>
+        <h2>{{ average_wind }} kn</h2>
+    </div>
+
+</div>
+
+<h2>Current Prediction</h2>
+
+<h1 class="prediction
+{% if prediction=='LOW' %}
+low
+{% elif prediction=='MODERATE' %}
+medium
+{% else %}
+high
+{% endif %}
+">
+{{ prediction }}
+</h1>
+
+<p style="text-align:center;">
+Last Updated :
+{{ timestamp }}
+</p>
+
+</div>
+
+<div class="card">
+
+<h2>Prediction Probability</h2>
+
+<div class="bar">
+
+<label>LOW ({{ low }}%)</label>
+
+<progress value="{{ low }}" max="100"></progress>
+
+</div>
+
+<div class="bar">
+
+<label>MODERATE ({{ moderate }}%)</label>
+
+<progress value="{{ moderate }}" max="100"></progress>
+
+</div>
+
+<div class="bar">
+
+<label>HIGH ({{ high }}%)</label>
+
+<progress value="{{ high }}" max="100"></progress>
+
+</div>
+
+</div>
+
+<h2>Airport Status</h2>
+
+<!-- <div class="card">
+
+<h2>Live Wind Speed</h2>
+
+<div style="height:450px;">
+    <canvas id="windChart"></canvas>
+</div> -->
+
+<div class="chart-card">
+
+<h2>📈 Live Wind Speed</h2>
+
+<canvas id="windChart"></canvas>
+
+</div>
+
+<div class="card">
+
+    <h2>🗺️ Live Airport Map</h2>
+
+    {{ map_html|safe }}
+
+</div>
+
+</div>
+
+<div class="airport-container">
+
+{% for airport in airports %}
+
+<div class="airport-card">
+
+    <div class="airport-title">
+   
+        <h3>📍 {{ airport.name }}</h3>
+            
+            <p><span class="badge {{ airport.color }}">{{ airport.status }}</span></p>
+
+            <p><b>Flight Rule:</b> {{ airport.flight }}</p>
+
+            <p><b>Turbulence:</b> {{ airport.turbulence }}</p>
+
+
+        {% if airport.wind < 10 %}
+            <span class="status normal">NORMAL</span>
+
+        {% elif airport.wind < 20 %}
+            <span class="status caution">CAUTION</span>
+
+        {% else %}
+            <span class="status danger">HIGH</span>
+        {% endif %}
+
+        
+
+    </div>
+
+    <div class="airport-info">
+
+        <div>💨 <strong>Wind</strong></div>
+        <div>{{ airport.wind }} kn</div>
+
+        <div>🌪 <strong>Gust</strong></div>
+        <div>{{ airport.gust }} kn</div>
+
+        <div>🌡 <strong>Temperature</strong></div>
+        <div>{{ airport.temp }} °C</div>
+
+        <div>💧 <strong>Humidity</strong></div>
+        <div>{{ airport.humidity }} %</div>
+
+        <div>📈 <strong>Pressure</strong></div>
+        <div>{{ airport.pressure }} hPa</div>
+
+        <div>🧭 <strong>Direction</strong></div>
+        <div>{{ airport.direction }}°</div>
+
+    </div>
+
+</div>
+
+{% endfor %}
+
+</div>
+
+</div>
+
+<script>
+
+const graph = JSON.parse('{{ graph_data|safe }}');
+
+const ctx = document.getElementById('windChart');
+
+new Chart(ctx,{
+
+    type:'line',
+
+    data:{
+
+        labels:graph.VIDP.time,
+
+        datasets:[
+
+            {
+                label:'Delhi (VIDP)',
+                data:graph.VIDP.wind,
+
+                borderColor:'#3b82f6',
+                backgroundColor:'rgba(59,130,246,.15)',
+
+                fill:true,
+
+                borderWidth:3,
+
+                pointRadius:2,
+
+                tension:.45
+            },
+
+            {
+                label:'Mumbai (VABB)',
+                data:graph.VABB.wind,
+
+                borderColor:'#ef4444',
+                backgroundColor:'rgba(239,68,68,.15)',
+
+                fill:true,
+
+                borderWidth:3,
+
+                pointRadius:2,
+
+                tension:.45
+            },
+
+            {
+                label:'Kolkata (VECC)',
+                data:graph.VECC.wind,
+
+                borderColor:'#22c55e',
+                backgroundColor:'rgba(34,197,94,.15)',
+
+                fill:true,
+
+                borderWidth:3,
+
+                pointRadius:2,
+
+                tension:.45
+            }
+
+        ]
+
+    },
+
+    options:{
+
+        responsive:true,
+
+        maintainAspectRatio:false,
+
+        interaction:{
+            mode:'index',
+            intersect:false
+        },
+
+        plugins:{
+
+            legend:{
+
+                position:'top',
+
+                labels:{
+                    color:'white',
+                    font:{
+                        size:14
+                    }
+                }
+
+            },
+
+            title:{
+
+                display:true,
+
+                text:'Live Wind Speed (knots)',
+
+                color:'white',
+
+                font:{
+                    size:20
+                }
+
+            }
+
+        },
+
+        scales:{
+
+            x:{
+
+                ticks:{
+                    color:'#cbd5e1'
+                },
+
+                grid:{
+                    color:'rgba(255,255,255,.08)'
+                }
+
+            },
+
+            y:{
+
+                beginAtZero:true,
+
+                ticks:{
+                    color:'#cbd5e1'
+                },
+
+                grid:{
+                    color:'rgba(255,255,255,.08)'
+                }
+
+            }
+
+        }
+
+    }
+
+});
+
+</script>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+
+</body>
+
+</html>
