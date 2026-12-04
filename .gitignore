@@ -34,3 +34,13 @@ TEST.PY
 
 # Files containing API credentials
 TEST.PY
+
+# Local datasets and generated data
+delhi_weather.csv
+turbulence_backup.csv
+turbulence_timeseries.csv
+wind_data_3airports.csv
+
+# Project documentation files (keep locally)
+Turbulence_Radar_Project_Presentation.pptx
+Turbulence_Radar_Viva_Questions_and_Answers.pdf
