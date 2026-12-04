@@ -44,3 +44,7 @@ wind_data_3airports.csv
 # Project documentation files (keep locally)
 Turbulence_Radar_Project_Presentation.pptx
 Turbulence_Radar_Viva_Questions_and_Answers.pdf
+
+# Generated training files
+training_dataset.csv
+turbulence_model.pkl
